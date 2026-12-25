@@ -1,0 +1,121 @@
+:root { --fog:#eceef1; --paper:#f7f8fa; --ink:#111316; --steel:#5d6573; --line:#d4d8df; --cobalt:#2747ff; }
+* { box-sizing:border-box; margin:0 }
+body { background:var(--fog); color:var(--ink); font:16px/1.6 'Golos Text', system-ui, sans-serif; min-height:100vh }
+button { font:inherit; color:inherit; background:none; border:0; cursor:pointer }
+:focus-visible { outline:2px solid var(--cobalt); outline-offset:3px }
+input, textarea { font:inherit; width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:6px; background:var(--paper) }
+textarea { min-height:110px; resize:vertical }
+
+/* фон: точечная сетка + медленный холодный свет */
+.bg { position:fixed; inset:0; z-index:-1; overflow:hidden;
+  background:radial-gradient(circle, #b9bfca 1px, transparent 1.2px) 0 0/24px 24px }
+.bg i { position:absolute; border-radius:50%; filter:blur(100px); opacity:.55; animation:drift 30s ease-in-out infinite alternate }
+.bg i:nth-child(1) { width:50vmax; height:50vmax; background:#b7c6ff; top:-25%; right:-15% }
+.bg i:nth-child(2) { width:40vmax; height:40vmax; background:#cfd6e0; bottom:-20%; left:-10%; animation-delay:-10s }
+.bg i:nth-child(3), .bg i:nth-child(4) { display:none }
+@keyframes drift { to { transform:translate(-10vw,8vh) scale(1.2) } }
+
+.name, .title, .logo, .card h3 { font-family:'Unbounded', sans-serif }
+
+/* заставка */
+.intro { position:fixed; inset:0; display:grid; place-content:center; justify-items:center; gap:36px; padding:20px; cursor:pointer; transition:opacity .65s, transform .65s }
+.intro.out { opacity:0; transform:translateY(-40px) }
+.name { display:grid; text-align:center; line-height:.9; letter-spacing:-.03em }
+.name span span { display:inline-block; animation:up .9s cubic-bezier(.2,.8,.2,1) both }
+.solid { font-size:clamp(84px,22vw,300px); font-weight:800 }
+.outline { font-size:clamp(26px,6.6vw,92px); font-weight:600; color:transparent; -webkit-text-stroke:1.5px var(--ink) }
+@keyframes up { from { opacity:0; transform:translateY(60%) } }
+.enter { width:72px; height:72px; border-radius:50%; background:var(--cobalt); color:#fff; font-size:30px; display:grid; place-items:center; animation:up .9s .9s both; transition:transform .25s }
+.enter:hover { transform:rotate(45deg) }
+.hint { color:var(--steel); font-size:14px; animation:up .9s 1s both }
+
+.page { max-width:1240px; margin:auto; padding:52px 20px 90px }
+main { animation:fade .6s both }
+@keyframes fade { from { opacity:0; translate:0 16px } }
+@keyframes cardIn { from { opacity:0; translate:0 50px; scale:.94 } }
+.top { display:flex; align-items:center; gap:16px; padding-bottom:18px; border-bottom:1px solid var(--line); margin-bottom:48px }
+.logo { font-weight:800; font-size:clamp(15px,4.4vw,22px); letter-spacing:-.04em; white-space:nowrap; min-width:0 }
+.logo b { color:var(--cobalt); display:inline-block; animation:pulse 2s ease-in-out infinite }
+@keyframes pulse { 50% { scale:1.6; text-shadow:0 0 12px var(--cobalt) } }
+.tabs { display:flex; gap:28px; margin:auto }
+.tabs button { padding:6px 0; color:var(--steel); border-bottom:2px solid transparent }
+.tabs .on { color:var(--ink); border-color:var(--cobalt) }
+.lang { display:flex; align-items:center; gap:6px; padding:8px 12px; border:1px solid var(--line); border-radius:6px; font-size:13px; font-weight:600; transition:background .2s }
+.lang svg { font-size:18px; transition:transform .5s }
+.lang:hover { background:var(--paper) }
+.lang:active svg { transform:rotate(180deg) }
+.title { font-size:clamp(34px,6vw,64px); font-weight:800; letter-spacing:-.03em; line-height:1.05; margin-bottom:32px }
+.title sup { font-size:.3em; color:var(--cobalt); margin-left:8px }
+
+/* карточки: вертикальные скриншоты телефона */
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:32px; align-items:start }
+.card { text-align:left; display:grid; gap:12px; transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition:transform .25s ease-out; animation:cardIn .8s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i,0) * 110ms + 150ms) }
+.shot { position:relative; border-radius:26px; overflow:hidden; background:var(--paper); border:6px solid var(--ink); box-shadow:0 24px 50px -24px #111316aa }
+.shot::after { content:''; position:absolute; inset:0; background:linear-gradient(115deg,transparent 40%,#fff7 50%,transparent 60%); translate:-130% 0; transition:translate .9s }
+.card:hover .shot::after { translate:130% 0 }
+.shot img { display:block; width:100%; height:auto }
+.meta { display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:20px }
+.card h3 { font-size:17px; font-weight:600 }
+.chips { display:flex; flex-wrap:wrap; gap:6px }
+.chips span, .pick button { font-size:13px; padding:3px 10px; border:1px solid var(--line); border-radius:4px; color:var(--steel); background:var(--paper) }
+.pick button.on { background:var(--ink); color:#fff; border-color:var(--ink) }
+.muted { color:var(--steel) }
+
+.about { max-width:680px }
+.about p { font-size:20px; margin-bottom:32px }
+.socials, .links { display:flex; flex-wrap:wrap; gap:10px }
+.socials a, .links a { display:inline-flex; align-items:center; gap:8px; padding:11px 18px; border-radius:6px; background:var(--ink); color:#fff; text-decoration:none }
+.links a:first-child { background:var(--cobalt) }
+
+/* модалка проекта */
+.overlay { position:fixed; inset:0; background:#111316aa; backdrop-filter:blur(4px); display:grid; place-items:center; padding:14px; z-index:10 }
+.modal { animation:pop .5s cubic-bezier(.2,.8,.2,1) both; position:relative; width:min(1180px,100%); max-height:94vh; overflow:auto; background:var(--paper); border-radius:14px; padding:28px }
+.strip { display:flex; gap:18px; overflow-x:auto; padding-bottom:10px; scroll-snap-type:x mandatory }
+.phone { position:relative; flex:none; scroll-snap-align:start; animation:slide .7s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i,0) * 110ms + 200ms); transition:transform .3s }
+.phone:hover { transform:translateY(-6px) }
+.phone img { display:block; height:min(72vh,720px); width:auto; max-width:82vw; border-radius:18px; border:6px solid var(--ink) }
+.zoomi { position:absolute; right:16px; bottom:16px; padding:6px; width:30px; height:30px; background:#fff; border-radius:4px }
+.info { max-width:720px; margin-top:28px }
+.info .title { font-size:clamp(28px,4vw,44px); margin-bottom:18px }
+.desc { white-space:pre-line; margin:22px 0 }
+.info h4 { font-weight:600; margin:22px 0 10px }
+.close { position:absolute; top:14px; right:14px; z-index:2; width:42px; height:42px; display:grid; place-items:center; border-radius:6px; background:var(--ink); color:#fff; font-size:20px }
+.stars { display:flex; gap:6px; font-size:30px; color:var(--line) }
+.stars .lit, .gold { color:var(--cobalt) }
+.lightbox { position:fixed; inset:0; z-index:20; background:#000e; display:grid; place-items:center; padding:20px }
+.lightbox img { max-height:94vh; max-width:100%; border-radius:12px }
+
+/* админка */
+.login { position:fixed; inset:0; margin:auto; width:min(340px,90%); height:fit-content; display:grid; gap:14px; justify-items:center; padding:32px; border-radius:10px; background:var(--paper); border:1px solid var(--line) }
+.btn { padding:12px 22px; border-radius:6px; background:var(--cobalt); color:#fff; font-weight:600; display:inline-flex; gap:8px; align-items:center; justify-content:center }
+.btn.ghost { background:var(--ink); white-space:nowrap }
+.btn:disabled { opacity:.6 }
+.err { color:#d33 }
+.panel { display:grid; gap:14px; background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:24px; margin-bottom:24px }
+.panel .display { font:800 26px 'Unbounded', sans-serif }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.row { display:flex; gap:10px }
+.file { display:flex; align-items:center; gap:10px; padding:14px; border:1px dashed var(--steel); border-radius:6px; cursor:pointer }
+.file input { display:none }
+.item { display:flex; align-items:center; gap:14px; padding:10px; border-bottom:1px solid var(--line) }
+.item img { width:40px; height:72px; object-fit:cover; object-position:top; border-radius:6px }
+.item .grow { flex:1; display:grid }
+.icon { width:38px; height:38px; display:grid; place-items:center; border-radius:6px; border:1px solid var(--line) }
+@media (max-width:640px) { .top { flex-wrap:wrap; justify-content:space-between; margin-bottom:32px } .tabs { order:3; margin:0; width:100%; gap:24px } .two { grid-template-columns:1fr } .grid { grid-template-columns:1fr 1fr; gap:16px } .modal { padding:18px } .phone img { height:62vh } }
+@media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important } }
+
+@keyframes pop { from { opacity:0; scale:.94; translate:0 30px } }
+@keyframes slide { from { opacity:0; translate:60px 0 } }
+
+/* курсорный свет, гирлянда, снег, бегущая строка */
+.glow { position:fixed; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(520px circle at var(--mx,50%) var(--my,30%), #2747ff26, transparent 60%) }
+.snow { position:fixed; inset:0; width:100%; height:100%; z-index:30; pointer-events:none }
+.garland { position:fixed; top:0; left:0; right:0; height:48px; z-index:6; pointer-events:none }
+.garland svg { display:block; width:100%; height:40px }
+.bulb { position:absolute; width:8px; height:12px; translate:-50% 0; border-radius:50% 50% 55% 55%; background:var(--c); box-shadow:0 0 10px 2px var(--c); animation:tw 2.4s ease-in-out infinite }
+.bulb::before { content:''; position:absolute; left:1.5px; top:-3px; width:5px; height:4px; background:#2a2f3a; border-radius:1px }
+@keyframes tw { 50% { opacity:.3; scale:.82 } }
+.marquee { position:fixed; left:0; right:0; bottom:20px; overflow:hidden; white-space:nowrap; pointer-events:none; mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent) }
+.marquee div { display:inline-block; animation:mq 60s linear infinite; font:600 13px 'Unbounded', sans-serif; letter-spacing:.2em; color:var(--steel) }
+@keyframes mq { to { transform:translateX(-50%) } }
+@media (max-width:640px) { .bulb { width:6px; height:9px } }
