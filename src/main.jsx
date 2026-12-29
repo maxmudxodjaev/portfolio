@@ -8,7 +8,7 @@ import './styles.css'
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter basename={import.meta.env.BASE_URL}>
-    <div className="bgfx" aria-hidden="true"><i /><i /></div>
+    <div className="bgfx" aria-hidden="true"><i /><i /><i /></div>
     <Cursor />
     <Routes>
       <Route path="/" element={<Home />} />

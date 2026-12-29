@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { FiArrowUpRight, FiX, FiMail } from 'react-icons/fi'
+import { FiArrowUpRight, FiX, FiMail, FiGlobe } from 'react-icons/fi'
 import { FaTelegramPlane, FaGithub, FaInstagram, FaStar } from 'react-icons/fa'
 import { sb, imgUrl, T } from './lib'
 import { CONTACTS } from './contacts'
@@ -8,22 +8,6 @@ const ICONS = { telegram: FaTelegramPlane, github: FaGithub, instagram: FaInstag
 const pad = n => String(n).padStart(2, '0')
 const show = u => u.replace(/^mailto:|^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 const Chars = ({ s, k0 }) => [...s].map((c, i) => <span key={i} className="ch" style={{ '--k': k0 + i }}>{c}</span>)
-
-const Hat = () => (
-  <svg className="hat" viewBox="0 0 120 96" aria-hidden="true">
-    <defs>
-      <linearGradient id="hr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e5393f" /><stop offset="1" stopColor="#8a1016" /></linearGradient>
-      <linearGradient id="hf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#c9cdd8" /></linearGradient>
-      <radialGradient id="hp" cx=".35" cy=".3" r=".8"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#bfc4d0" /></radialGradient>
-    </defs>
-    <path d="M16 70C22 32 56 10 92 28C88 42 98 58 110 70Z" fill="url(#hr)" />
-    <path d="M28 58C38 36 60 22 84 28" stroke="#ff8a8e" strokeOpacity=".4" strokeWidth="3" fill="none" strokeLinecap="round" />
-    <path d="M70 66C86 62 100 60 110 70L100 74C92 66 82 64 70 66Z" fill="#000" opacity=".16" />
-    <g className="pom"><circle cx="95" cy="26" r="11" fill="url(#hp)" /></g>
-    <rect x="6" y="62" width="112" height="24" rx="12" fill="url(#hf)" />
-    <path d="M18 78q5-6 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0" stroke="#aeb4c4" strokeOpacity=".7" fill="none" />
-  </svg>
-)
 
 function Reveal({ children, className = '', delay = 0 }) {
   const ref = useRef(), [on, setOn] = useState(false)
@@ -58,20 +42,13 @@ export default function Home() {
     <>
       {inIntro && (
         <section className={`intro ${phase === 'cover' ? 'leave' : ''}`}>
-          <div>
-            <div className="i-top"><span>{t.tag}</span><span>2027</span></div>
-            <div className="i-rule" />
-          </div>
           <div className="i-mid">
             <h1 className="name" aria-label="Maxmudxodjaev Umid">
-              <span className="l1"><span className="mask" aria-hidden="true"><Chars s="Maxmudxodjaev" k0={0} /></span><Hat /></span>
+              <span className="l1"><span className="mask" aria-hidden="true"><Chars s="Maxmudxodjaev" k0={0} /></span></span>
               <span className="l2"><span className="mask" aria-hidden="true"><Chars s="Umid" k0={13} /></span></span>
             </h1>
             <p className="role">{t.role}</p>
-          </div>
-          <div className="i-bot">
             <button className="cta" onClick={enter}><span>{t.explore}</span><FiArrowUpRight /></button>
-            <p className="ny">HAPPY NEW YEAR 2027 • С НОВЫМ ГОДОМ</p>
           </div>
         </section>
       )}
@@ -83,10 +60,9 @@ export default function Home() {
             <nav>
               {['projects', 'contacts'].map(k => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t[k]}</button>)}
             </nav>
-            <div className="lng">
-              <button className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')}>EN</button><i />
-              <button className={lang === 'ru' ? 'on' : ''} onClick={() => setLang('ru')}>RU</button>
-            </div>
+            <button className="lang" onClick={() => setLang(lang === 'ru' ? 'en' : 'ru')} aria-label={lang === 'ru' ? 'Switch to English' : 'Переключить на русский'}>
+              <FiGlobe /><span>{lang.toUpperCase()}</span>
+            </button>
           </header>
 
           {tab === 'projects' ? (
