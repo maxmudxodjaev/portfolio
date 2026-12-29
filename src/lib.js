@@ -3,10 +3,10 @@ export const sb = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.en
 export const imgUrl = p => sb.storage.from('images').getPublicUrl(p).data.publicUrl
 
 export const T = {
-  ru: { works: 'Мои работы', about: 'Обо мне', enter: 'Нажмите, чтобы войти', site: 'Открыть сайт', bot: 'Открыть бота',
-    stack: 'Что использовано', rate: 'Оцените проект', thanks: 'Спасибо, оценка отправлена', empty: 'Проекты скоро появятся',
-    aboutText: 'Привет! Я Умид — делаю сайты и Telegram-ботов на React, Next.js и Supabase. Здесь собраны мои проекты. Пишите, если хотите сделать что-то вместе.' },
-  en: { works: 'My works', about: 'About me', enter: 'Click to enter', site: 'Open website', bot: 'Open bot',
-    stack: 'Built with', rate: 'Rate this project', thanks: 'Thanks, your rating was sent', empty: 'Projects are coming soon',
-    aboutText: 'Hi! I’m Umid — I build websites and Telegram bots with React, Next.js and Supabase. Here are my projects. Reach out if you want to build something together.' },
+  en: { explore: 'Explore portfolio', projects: 'My Projects', contacts: 'Contacts', role: 'Websites · Telegram bots', tag: 'Portfolio',
+    work: 'Selected work', empty: 'Projects are coming soon', demo: 'Live Demo', gh: 'GitHub', bot: 'Open bot', rate: 'Rate', thanks: 'Thanks for rating',
+    connect: 'LET’S CONNECT.', sub: 'Have a project in mind? Let’s build something great together.' },
+  ru: { explore: 'Открыть портфолио', projects: 'Мои проекты', contacts: 'Контакты', role: 'Сайты · Telegram-боты', tag: 'Портфолио',
+    work: 'Избранные работы', empty: 'Проекты скоро появятся', demo: 'Открыть сайт', gh: 'GitHub', bot: 'Открыть бота', rate: 'Оценить', thanks: 'Спасибо за оценку',
+    connect: 'ДАВАЙТЕ СВЯЖЕМСЯ.', sub: 'Есть идея проекта? Давайте создадим что-то крутое вместе.' },
 }

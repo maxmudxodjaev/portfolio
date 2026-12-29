@@ -1,151 +1,165 @@
-import { useEffect, useState } from 'react'
-import { FiX, FiGlobe, FiArrowUpRight, FiExternalLink, FiMail, FiMaximize2 } from 'react-icons/fi'
+import { useEffect, useRef, useState } from 'react'
+import { FiArrowUpRight, FiX, FiMail } from 'react-icons/fi'
 import { FaTelegramPlane, FaGithub, FaInstagram, FaStar } from 'react-icons/fa'
 import { sb, imgUrl, T } from './lib'
+import { CONTACTS } from './contacts'
 
-const SOCIALS = [
-  { icon: FaTelegramPlane, label: 'Telegram', url: 'https://t.me/your_username' },
-  { icon: FaGithub, label: 'GitHub', url: 'https://github.com/your_username' },
-  { icon: FaInstagram, label: 'Instagram', url: 'https://instagram.com/your_username' },
-  { icon: FiMail, label: 'Email', url: 'mailto:you@mail.com' },
-]
-const tilt = e => {
-  const el = e.currentTarget, r = el.getBoundingClientRect()
-  el.style.setProperty('--rx', `${-((e.clientY - r.top) / r.height - 0.5) * 8}deg`)
-  el.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 10}deg`)
+const ICONS = { telegram: FaTelegramPlane, github: FaGithub, instagram: FaInstagram, email: FiMail }
+const pad = n => String(n).padStart(2, '0')
+const show = u => u.replace(/^mailto:|^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
+const Chars = ({ s, k0 }) => [...s].map((c, i) => <span key={i} className="ch" style={{ '--k': k0 + i }}>{c}</span>)
+
+const Hat = () => (
+  <svg className="hat" viewBox="0 0 120 96" aria-hidden="true">
+    <defs>
+      <linearGradient id="hr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e5393f" /><stop offset="1" stopColor="#8a1016" /></linearGradient>
+      <linearGradient id="hf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#c9cdd8" /></linearGradient>
+      <radialGradient id="hp" cx=".35" cy=".3" r=".8"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor="#bfc4d0" /></radialGradient>
+    </defs>
+    <path d="M16 70C22 32 56 10 92 28C88 42 98 58 110 70Z" fill="url(#hr)" />
+    <path d="M28 58C38 36 60 22 84 28" stroke="#ff8a8e" strokeOpacity=".4" strokeWidth="3" fill="none" strokeLinecap="round" />
+    <path d="M70 66C86 62 100 60 110 70L100 74C92 66 82 64 70 66Z" fill="#000" opacity=".16" />
+    <g className="pom"><circle cx="95" cy="26" r="11" fill="url(#hp)" /></g>
+    <rect x="6" y="62" width="112" height="24" rx="12" fill="url(#hf)" />
+    <path d="M18 78q5-6 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0" stroke="#aeb4c4" strokeOpacity=".7" fill="none" />
+  </svg>
+)
+
+function Reveal({ children, className = '', delay = 0 }) {
+  const ref = useRef(), [on, setOn] = useState(false)
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect() } }, { threshold: 0.12 })
+    io.observe(ref.current); return () => io.disconnect()
+  }, [])
+  return <div ref={ref} className={`rev ${on ? 'in' : ''} ${className}`} style={{ '--d': `${delay}ms` }}>{children}</div>
 }
-const untilt = e => { e.currentTarget.style.setProperty('--rx', '0deg'); e.currentTarget.style.setProperty('--ry', '0deg') }
-const BANNER = 'HAPPY NEW YEAR 2027  ·  С НОВЫМ ГОДОМ  ·  YANGI YIL BILAN  ·  '.repeat(8)
-const Letters = ({ text, from = 0 }) => [...text].map((c, i) => (
-  <span key={i} style={{ animationDelay: `${(from + i) * 45}ms` }}>{c}</span>
-))
 
 export default function Home() {
-  const [intro, setIntro] = useState(true)
-  const [leaving, setLeaving] = useState(false)
-  const [tab, setTab] = useState('works')
-  const [lang, setLang] = useState(localStorage.getItem('lang') || 'ru')
+  const [phase, setPhase] = useState('intro') // intro > cover > uncover > done
+  const [tab, setTab] = useState('projects')
+  const [lang, setLang] = useState(localStorage.getItem('lang') || 'en')
   const [projects, setProjects] = useState([])
-  const [open, setOpen] = useState(null)
+  const [zoom, setZoom] = useState(null)
   const t = T[lang]
 
-  useEffect(() => {
-    sb.from('projects').select('*').order('created_at', { ascending: false }).then(({ data }) => setProjects(data || []))
-  }, [])
-  useEffect(() => localStorage.setItem('lang', lang), [lang])
-  useEffect(() => {
-    const m = e => { document.documentElement.style.setProperty('--mx', e.clientX + 'px'); document.documentElement.style.setProperty('--my', e.clientY + 'px') }
-    addEventListener('pointermove', m); return () => removeEventListener('pointermove', m)
-  }, [])
-  const enter = () => { setLeaving(true); setTimeout(() => setIntro(false), 650) }
+  useEffect(() => { sb.from('projects').select('*').order('created_at', { ascending: false }).then(({ data }) => setProjects(data || [])) }, [])
+  useEffect(() => { localStorage.setItem('lang', lang); document.documentElement.lang = lang }, [lang])
+  useEffect(() => window.scrollTo(0, 0), [tab])
 
-  if (intro) return (
-    <div className={`intro ${leaving ? 'out' : ''}`} onClick={enter}>
-      <h1 className="name">
-        <span className="solid"><Letters text="UMID" /></span>
-        <span className="outline"><Letters text="MAXMUDXODJAEV" from={4} /></span>
-      </h1>
-      <button className="enter" onClick={enter} aria-label={t.enter}><FiArrowUpRight /></button>
-      <span className="hint">{t.enter}</span>
-      <div className="marquee" aria-hidden="true"><div>{BANNER}</div></div>
-    </div>
-  )
+  const enter = () => {
+    if (phase !== 'intro') return
+    setPhase('cover')
+    setTimeout(() => setPhase('uncover'), 800)
+    setTimeout(() => setPhase('done'), 1800)
+  }
+  const inIntro = phase === 'intro' || phase === 'cover'
 
   return (
-    <div className="page">
-      <header className="top">
-        <span className="logo">maxmudxodjaev<b>.</b></span>
-        <nav className="tabs">
-          {['works', 'about'].map(k => (
-            <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t[k]}</button>
-          ))}
-        </nav>
-        <button className="lang" onClick={() => setLang(lang === 'ru' ? 'en' : 'ru')} aria-label={lang === 'ru' ? 'Switch to English' : 'Переключить на русский'}>
-          <FiGlobe /><span>{lang.toUpperCase()}</span>
-        </button>
-      </header>
-
-      {tab === 'works' ? (
-        <main key="works">
-          <h2 className="title">{t.works}<sup>{projects.length}</sup></h2>
-          {!projects.length && <p className="muted">{t.empty}</p>}
-          <div className="grid">
-            {projects.map((p, i) => (
-              <button key={p.id} className="card" style={{ '--i': i }} onMouseMove={tilt} onMouseLeave={untilt} onClick={() => setOpen(p)}>
-                <div className="shot">{p.images?.[0] && <img src={imgUrl(p.images[0])} alt="" />}</div>
-                <div className="meta">
-                  <h3>{p[`title_${lang}`] || p.title_ru}</h3>
-                  <FiArrowUpRight />
-                </div>
-                <div className="chips">{p.tech?.slice(0, 3).map(x => <span key={x}>{x}</span>)}</div>
-              </button>
-            ))}
+    <>
+      {inIntro && (
+        <section className={`intro ${phase === 'cover' ? 'leave' : ''}`}>
+          <div>
+            <div className="i-top"><span>{t.tag}</span><span>2027</span></div>
+            <div className="i-rule" />
           </div>
-        </main>
-      ) : (
-        <main key="about" className="about">
-          <h2 className="title">{t.about}</h2>
-          <p>{t.aboutText}</p>
-          <div className="socials">
-            {SOCIALS.map(({ icon: I, label, url }) => (
-              <a key={label} href={url} target="_blank" rel="noreferrer"><I /> {label}</a>
-            ))}
+          <div className="i-mid">
+            <h1 className="name" aria-label="Maxmudxodjaev Umid">
+              <span className="l1"><span className="mask" aria-hidden="true"><Chars s="Maxmudxodjaev" k0={0} /></span><Hat /></span>
+              <span className="l2"><span className="mask" aria-hidden="true"><Chars s="Umid" k0={13} /></span></span>
+            </h1>
+            <p className="role">{t.role}</p>
           </div>
-        </main>
+          <div className="i-bot">
+            <button className="cta" onClick={enter}><span>{t.explore}</span><FiArrowUpRight /></button>
+            <p className="ny">HAPPY NEW YEAR 2027 • С НОВЫМ ГОДОМ</p>
+          </div>
+        </section>
       )}
-      {open && <Project p={open} t={t} lang={lang} onClose={() => setOpen(null)} />}
-    </div>
+
+      {!inIntro && (
+        <>
+          <header className="nav">
+            <button className="mark" onClick={() => setTab('projects')}><span className="full">Maxmudxodjaev</span><span className="short">M</span><b>.</b></button>
+            <nav>
+              {['projects', 'contacts'].map(k => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t[k]}</button>)}
+            </nav>
+            <div className="lng">
+              <button className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')}>EN</button><i />
+              <button className={lang === 'ru' ? 'on' : ''} onClick={() => setLang('ru')}>RU</button>
+            </div>
+          </header>
+
+          {tab === 'projects' ? (
+            <main key="p" className="wrap sec">
+              <p className="eyebrow">{t.work}</p>
+              <h2 className="title">{t.projects}<sup>{pad(projects.length)}</sup></h2>
+              {!projects.length && <p className="muted">{t.empty}</p>}
+              {projects.map((p, i) => <Project key={p.id} p={p} i={i} total={projects.length} lang={lang} t={t} onZoom={setZoom} />)}
+            </main>
+          ) : (
+            <main key="c" className="wrap sec contacts">
+              <p className="eyebrow">{t.contacts}</p>
+              <h2 className="title">{t.connect}</h2>
+              <p className="sub">{t.sub}</p>
+              <div className="crows">
+                {CONTACTS.map((c, i) => {
+                  const I = ICONS[c.id]
+                  return (
+                    <a key={c.id} className="crow" href={c.url} target="_blank" rel="noreferrer" style={{ '--i': i }}>
+                      <I className="ci" /><span className="cl">{c.label}</span><span className="ch2">{show(c.url)}</span><FiArrowUpRight className="ca" />
+                    </a>
+                  )
+                })}
+              </div>
+            </main>
+          )}
+        </>
+      )}
+
+      {zoom && <div className="lightbox" onClick={() => setZoom(null)}><img src={imgUrl(zoom)} alt="" /><button className="lbx" aria-label="close"><FiX /></button></div>}
+      {(phase === 'cover' || phase === 'uncover') && <div className={`curtain ${phase}`} />}
+    </>
   )
 }
 
-function Project({ p, t, lang, onClose }) {
-  const key = `rated_${p.id}`
-  const [rated, setRated] = useState(!!localStorage.getItem(key))
-  const [hover, setHover] = useState(0)
-  const [zoom, setZoom] = useState(null)
-  const imgs = p.images || []
-
-  const rate = async n => {
-    const { error } = await sb.from('ratings').insert({ project_id: p.id, stars: n })
-    if (!error) { localStorage.setItem(key, n); setRated(true) }
-  }
-
+function Project({ p, i, total, lang, t, onZoom }) {
+  const imgs = (p.images || []).slice(0, 3)
+  const title = p[`title_${lang}`] || p.title_ru || p.title_en
+  const desc = p[`desc_${lang}`] || p.desc_ru || p.desc_en
   return (
-    <div className="overlay" onClick={onClose}>
-      <article className="modal" onClick={e => e.stopPropagation()}>
-        <button className="close" onClick={onClose} aria-label="close"><FiX /></button>
-        <div className="strip">
-          {imgs.map((src, i) => (
-            <button key={src} onClick={() => setZoom(src)} className="phone" style={{ '--i': i }}>
-              <img src={imgUrl(src)} alt="" /><FiMaximize2 className="zoomi" />
-            </button>
-          ))}
+    <Reveal className={`proj ${i % 2 ? 'flip' : ''}`}>
+      <div className={`vis n${imgs.length}`} data-hot>
+        {imgs.length ? imgs.map(s => <img key={s} src={imgUrl(s)} alt={title} loading="lazy" onClick={() => onZoom(s)} />) : <span className="ph">{title?.[0]}</span>}
+      </div>
+      <div className="info">
+        <span className="idx">{pad(i + 1)} / {pad(total)}</span>
+        <h3>{title}</h3>
+        {desc && <p className="desc">{desc}</p>}
+        {!!p.tech?.length && <ul className="stack">{p.tech.map(x => <li key={x}>{x}</li>)}</ul>}
+        <div className="links">
+          {p.site_url && <a href={p.site_url} target="_blank" rel="noreferrer">{t.demo}<FiArrowUpRight /></a>}
+          {p.github_url && <a href={p.github_url} target="_blank" rel="noreferrer">{t.gh}<FiArrowUpRight /></a>}
+          {p.bot_url && <a href={p.bot_url} target="_blank" rel="noreferrer">{t.bot}<FiArrowUpRight /></a>}
         </div>
-        <div className="info">
-          <h2 className="title">{p[`title_${lang}`] || p.title_ru}</h2>
-          <div className="links">
-            {p.site_url && <a href={p.site_url} target="_blank" rel="noreferrer"><FiExternalLink /> {t.site}</a>}
-            {p.bot_url && <a href={p.bot_url} target="_blank" rel="noreferrer"><FaTelegramPlane /> {t.bot}</a>}
-          </div>
-          <p className="desc">{p[`desc_${lang}`] || p.desc_ru}</p>
-          <h4>{t.stack}</h4>
-          <div className="chips">{p.tech?.map(x => <span key={x}>{x}</span>)}</div>
-          <h4>{t.rate}</h4>
-          {rated ? <p className="muted">{t.thanks}</p> : (
-            <div className="stars" onMouseLeave={() => setHover(0)}>
-              {[1, 2, 3, 4, 5].map(n => (
-                <button key={n} className={n <= hover ? 'lit' : ''} onMouseEnter={() => setHover(n)} onClick={() => rate(n)} aria-label={`${n}`}><FaStar /></button>
-              ))}
-            </div>
-          )}
-        </div>
-      </article>
-      {zoom && (
-        <div className="lightbox" onClick={e => { e.stopPropagation(); setZoom(null) }}>
-          <img src={imgUrl(zoom)} alt="" />
-          <button className="close" aria-label="close"><FiX /></button>
-        </div>
-      )}
+        <Rate id={p.id} t={t} />
+      </div>
+    </Reveal>
+  )
+}
+
+function Rate({ id, t }) {
+  const key = `rated_${id}`
+  const [done, setDone] = useState(!!localStorage.getItem(key))
+  const [h, setH] = useState(0)
+  const rate = async n => {
+    const { error } = await sb.from('ratings').insert({ project_id: id, stars: n })
+    if (!error) { localStorage.setItem(key, n); setDone(true) }
+  }
+  if (done) return <p className="rate muted">{t.thanks}</p>
+  return (
+    <div className="rate" onMouseLeave={() => setH(0)}>
+      <span>{t.rate}</span>
+      {[1, 2, 3, 4, 5].map(n => <button key={n} className={n <= h ? 'lit' : ''} onMouseEnter={() => setH(n)} onClick={() => rate(n)} aria-label={`${n}`}><FaStar /></button>)}
     </div>
   )
 }

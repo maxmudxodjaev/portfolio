@@ -4,7 +4,7 @@ import { FaStar } from 'react-icons/fa'
 import { sb, imgUrl } from './lib'
 
 const BASE = ['React', 'Next.js', 'Vite', 'HTML', 'CSS', 'JavaScript', 'TypeScript', 'Supabase', 'Tailwind', 'Node.js', 'Telegram Bot']
-const EMPTY = { title_ru: '', title_en: '', desc_ru: '', desc_en: '', site_url: '', bot_url: '', tech: [] }
+const EMPTY = { title_ru: '', title_en: '', desc_ru: '', desc_en: '', site_url: '', github_url: '', bot_url: '', tech: [] }
 
 export default function Admin() {
   const [session, setSession] = useState(null)
@@ -117,6 +117,7 @@ function Panel({ onLogout }) {
           <textarea placeholder="Описание и функционал (RU)" value={f.desc_ru} onChange={set('desc_ru')} />
           <textarea placeholder="Description (EN)" value={f.desc_en} onChange={set('desc_en')} />
           <input placeholder="Ссылка на сайт" value={f.site_url} onChange={set('site_url')} />
+          <input placeholder="Ссылка на GitHub" value={f.github_url || ''} onChange={set('github_url')} />
           <input placeholder="Ссылка на бота (t.me/...)" value={f.bot_url} onChange={set('bot_url')} />
         </div>
         <div className="chips pick">
